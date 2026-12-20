@@ -13,6 +13,8 @@ Mini-aplikace pro Zepp OS (API 3.0, Zeus CLI), která na hodinkách ukazuje **ž
 - **Offline:** poslední rozvrh (tento a příští týden) je uložený v hodinkách a zobrazí se i bez telefonu.
 - **Kulaté i čtvercové displeje.** Celé UI (hodinky i nastavení v telefonu) je česky.
 
+Interaktivní ukázka: <https://tomandes.eu/SkolaOnHodinky-ZEPP/> (zdroj v `docs/index.html`).
+
 ```
 app.js              Vstupní bod aplikace (zml BaseApp)
 page/index.js       Hlavní obrazovka: teď, další, dnešní rozvrh, stav, Obnovit
@@ -24,6 +26,7 @@ app-side/index.js   Side Service (v aplikaci Zepp v telefonu): přihlášení, o
 setting/index.js    Settings App (v aplikaci Zepp v telefonu): přihlášení, výběr žáka, stav
 tests/              Unit testy pro shared/*
 tools/make-icon.mjs Generátor ikony (assets/common.{r,s}/icon.png)
+docs/index.html     GitHub Pages: interaktivní náhled pro kulaté i čtvercové hodinky
 ```
 
 ## Jak to funguje

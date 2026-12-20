@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkolaOnHodinky: rozvrh ze Škola OnLine na hodinkách Zepp OS</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="description" content="Mini-aplikace pro Zepp OS: živý rozvrh ze Škola OnLine na hodinkách, včetně suplování a zrušených hodin.">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --card: #ffffff;
+    --ink: #1f1e1d;
+    --muted: #6b6a68;
+    --line: #e3e1dc;
+    --accent: #2f6fde;
+    --accent-ink: #2459b8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1918;
+      --card: #242321;
+      --ink: #f2f0eb;
+      --muted: #a3a19c;
+      --line: #383633;
+      --accent-ink: #7aa7ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
+  a { color: var(--accent-ink); }
+  code { font-family: var(--mono); font-size: 0.9em; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  header h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 18px; max-width: 600px; }
+  header .links { margin-top: 16px; display: flex; gap: 20px; font-size: 15px; }
+
+  h2 { font-size: 22px; margin: 64px 0 16px; }
+
+  /* Preview */
+  .preview { display: grid; grid-template-columns: 1fr 320px; gap: 32px; margin-top: 40px; align-items: start; }
+  .stage { display: flex; gap: 40px; justify-content: center; align-items: flex-end; flex-wrap: wrap; padding: 32px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .device { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; }
+  .device figcaption { font-size: 13px; color: var(--muted); }
+  .bezel { background: #2b2b2b; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .bezel.square { border-radius: 54px; }
+  .bezel.round { border-radius: 50%; padding: 18px; }
+  .screen { position: relative; overflow: hidden; background: #000; transform-origin: top left; }
+  .screen.square { border-radius: 52px; }
+  .screen.round { border-radius: 50%; }
+  .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .content { position: relative; }
+  .w { position: absolute; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .w > span { overflow: hidden; text-overflow: ellipsis; }
+  .w.right { justify-content: flex-end; }
+  .w.center { justify-content: center; text-align: center; }
+  .w.wrap { white-space: normal; line-height: 1.2; }
+  .r { position: absolute; }
+  .tap { cursor: pointer; }
+  .tap:active { background: #1c1c1e !important; }
+  .btn { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; background: #000; cursor: pointer; user-select: none; border: 2px solid #2c2c2e; font-family: inherit; }
+  .btn:active { background: #1c1c1e; }
+
+  .controls { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .controls h3 { margin: 0 0 4px; font-size: 15px; }
+  .controls .hint { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  .field label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .field label span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .field.check label { justify-content: flex-start; gap: 8px; align-items: center; margin: 0; }
+  .field .note { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+  select { width: 100%; font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+
+  .legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .legend i { width: 6px; height: 18px; border-radius: 3px; display: inline-block; }
+
+  /* Info sections */
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  ol.steps { padding-left: 22px; margin: 0; }
+  ol.steps li { margin-bottom: 14px; }
+  ol.steps li p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  pre { font-family: var(--mono); font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 8px 0 0; }
+  footer { margin-top: 72px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .preview { grid-template-columns: 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    header h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>SkolaOnHodinky</h1>
+    <p>Rozvrh ze Škola OnLine na hodinkách Zepp OS. Co je teď, co je další a za kolik minut, a celý dnešní den, včetně suplování a zrušených hodin.</p>
+    <div class="links">
+      <a href="https://github.com/tomandesMSH/SkolaOnHodinky-ZEPP">Zdrojový kód na GitHubu</a>
+      <a href="#instalace">Instalace</a>
+    </div>
+  </header>
+
+  <section class="preview" aria-label="Interaktivní náhled">
+    <div class="stage" id="stage"></div>
+
+    <form class="controls" id="controls" onsubmit="return false">
+      <h3>Vyzkoušejte si to</h3>
+      <p class="hint">Klepněte na hodinkách na hodinu pro detail, nebo přepínejte níže. Ukázkový rozvrh je smyšlený, pondělí 21. 12.</p>
+
+      <div class="field">
+        <label for="screen">Obrazovka</label>
+        <select id="screen">
+          <option value="home">Hlavní: teď, další, dnes</option>
+          <option value="lesson:1">Detail: suplování</option>
+          <option value="lesson:3">Detail: odpadá</option>
+          <option value="lesson:5">Detail: školní akce</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="time">Čas <span id="timeOut"></span></label>
+        <input type="range" id="time" min="450" max="960" step="5" value="550">
+      </div>
+      <hr>
+      <div class="field">
+        <label for="state">Stav</label>
+        <select id="state">
+          <option value="ok">Aktuální</option>
+          <option value="loading">Načítání</option>
+          <option value="offline">Hodinky bez spojení s telefonem</option>
+          <option value="auth">Přihlášení vypršelo</option>
+          <option value="empty">První spuštění bez telefonu</option>
+        </select>
+      </div>
+      <div class="field check">
+        <label><input type="checkbox" id="changes" checked> Změny v rozvrhu</label>
+        <p class="note">Bez změn vypadá den tak, jak je v pevném rozvrhu.</p>
+      </div>
+      <hr>
+      <ul class="legend">
+        <li><i style="background:#30d158"></i> právě probíhá</li>
+        <li><i style="background:#ff9f0a"></i> suplování</li>
+        <li><i style="background:#ff453a"></i> odpadá</li>
+        <li><i style="background:#0a84ff"></i> školní akce</li>
+      </ul>
+    </form>
+  </section>
+
+  <h2>Jak to funguje</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Hodinky</h3>
+      <p>Nahoře je hodina, která právě běží, a za kolik minut končí, pod ní další hodina a za kolik začíná. Níž je celý dnešní rozvrh se zvýrazněnými změnami. Poslední rozvrh je uložený v hodinkách, takže funguje i bez telefonu.</p>
+    </div>
+    <div class="card">
+      <h3>Telefon</h3>
+      <p>Přihlásíte se jednou v nastavení aplikace v aplikaci Zepp. Heslo se hned vymění za přístupový token a smaže se. Side Service pak token sám obnovuje a do hodinek posílá jen pár kilobajtů hotového rozvrhu.</p>
+    </div>
+    <div class="card">
+      <h3>Data</h3>
+      <p>Rozvrh se stahuje ze stejného API, které používá oficiální mobilní aplikace Škola OnLine, včetně suplování, zrušených hodin a školních akcí. Komunikuje jen s <code>aplikace.skolaonline.cz</code>, bez analytiky.</p>
+    </div>
+  </div>
+
+  <h2 id="instalace">Instalace</h2>
+  <ol class="steps">
+    <li>
+      <strong>Nainstalujte nástroje</strong> (Node.js 18 nebo novější)
+      <pre>npm i -g @zeppos/zeus-cli
+git clone https://github.com/tomandesMSH/SkolaOnHodinky-ZEPP
+cd SkolaOnHodinky-ZEPP
+npm install</pre>
+    </li>
+    <li>
+      <strong>Zapněte vývojářský režim</strong>
+      <p>Aplikace Zepp → Profil → Nastavení → O aplikaci, sedmkrát klepněte na logo Zepp.</p>
+    </li>
+    <li>
+      <strong>Nahrajte aplikaci do hodinek</strong>
+      <pre>zeus login
+zeus preview</pre>
+      <p>Vyberte svoje hodinky a QR kód naskenujte v aplikaci Zepp → Profil → Nastavení → Vývojářský režim → Skenovat. Pro instalaci do skutečných hodinek dejte do <code>app.json</code> vlastní App ID z <a href="https://console.zepp.com/">Zepp developer console</a>.</p>
+    </li>
+    <li>
+      <strong>Přihlaste se</strong>
+      <p>V aplikaci Zepp otevřete Profil → vaše hodinky → nastavení aplikace SkolaOnHodinky. Zadejte uživatelské jméno a heslo ze Škola OnLine. Rodiče s více dětmi pak vyberou, čí rozvrh zobrazit.</p>
+    </li>
+  </ol>
+
+  <footer>
+    Neoficiální aplikace, nesouvisí s BAKALÁŘI software s.r.o., Škola OnLine ani Zepp. Používá neveřejné API mobilní aplikace Škola OnLine, které se může kdykoli změnit. Určeno pro osobní použití s vlastním účtem.
+  </footer>
+</main>
+
+<script>
+// Mirrors the layout math in utils/ui.js and page/*.js so the preview matches the device.
+const DEVICES = [
+  { name: 'Amazfit Bip 6 · 390×450', W: 390, H: 450, round: false, display: 250 },
+  { name: 'Kulaté · 480×480', W: 480, H: 480, round: true, display: 250 },
+]
+
+const C = { bg: '#000000', card: '#1c1c1e', line: '#2c2c2e', text: '#ffffff', dim: '#8e8e93', now: '#30d158', subst: '#ff9f0a', cancel: '#ff453a', event: '#0a84ff', change: '#ffd60a', err: '#ff6b5a' }
+const KIND_COLOR = { 1: C.subst, 2: C.cancel, 3: C.event, 4: C.change }
+const KIND_LABEL = { 1: 'Suplování', 2: 'Odpadá', 3: 'Akce', 4: 'Změna' }
+const DAY = new Date(2026, 11, 21) // pondělí
+
+// Sample day in the same compact format the side service sends (k: 0 normal, 1 supl., 2 odpadá, 3 akce).
+const PLAIN = [
+  { s: '08:00', e: '08:45', n: 'Český jazyk a literatura', r: '306', R: 'Učebna 306', t: 'Jana Nováková', c: '1.', k: 0 },
+  { s: '08:55', e: '09:40', n: 'Matematika', r: '204', R: 'Učebna 204', t: 'Petr Svoboda', c: '2.', k: 0 },
+  { s: '10:00', e: '10:45', n: 'Anglický jazyk', r: 'J2', R: 'Jazyková učebna 2', t: 'Eva Malá', c: '3.', k: 0 },
+  { s: '10:55', e: '11:40', n: 'Tělesná výchova', r: 'TV', R: 'Tělocvična', t: 'Karel Rychlý', c: '4.', k: 0 },
+  { s: '11:50', e: '12:35', n: 'Fyzika', r: 'F1', R: 'Fyzikální laboratoř', t: 'Ivan Novotný', c: '5.', k: 0 },
+  { s: '13:00', e: '13:45', n: 'Dějepis', r: '101', R: 'Učebna 101', t: 'Jan Starý', c: '6.', k: 0 },
+]
+const CHANGED = PLAIN.map((l) => ({ ...l }))
+Object.assign(CHANGED[1], { r: '204', t: 'Marta Chludilová', k: 1, x: 'Suplování předmětu', o: 'Matematika · Petr Svoboda' })
+Object.assign(CHANGED[3], { k: 2, x: 'Suplovaná' })
+Object.assign(CHANGED[5], { s: '13:00', e: '15:00', n: 'Vánoční besídka', r: 'Tělocvična', R: 'Tělocvična', t: '', c: '', k: 3, x: 'Školní akce', d: 'Přineste si přezůvky.' })
+const TOMORROW = { s: '08:00', e: '08:45', n: 'Přírodopis', r: '105', t: 'Hana Zelená', k: 0 }
+
+const MSG_NO_PHONE = 'Telefon není dostupný. Otevřete aplikaci Zepp a zkontrolujte Bluetooth.'
+const MSG_AUTH = 'Přihlášení vypršelo. Přihlaste se znovu v telefonu.'
+
+const pad = (n) => (n < 10 ? '0' : '') + n
+const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
+const hm = (hhmm) => hhmm.replace(/^0(\d)/, '$1')
+function durText(mins) {
+  if (mins <= 0) return 'teď'
+  if (mins < 60) return mins + ' min'
+  const h = Math.floor(mins / 60), m = mins % 60
+  return m ? `${h} h ${m} min` : `${h} h`
+}
+function changesText(n) { return n === 1 ? '1 změna' : n >= 2 && n <= 4 ? n + ' změny' : n + ' změn' }
+const detail = (l) => [l.r, l.t].filter(Boolean).join(' · ')
+
+// Same rules as shared/schedule.js snapshot(): cancelled lessons are skipped for "teď" and "další".
+function snapshot(today, now) {
+  let current = null, next = null, nextDay = 'Dnes'
+  for (const l of today) if (l.k !== 2 && toMin(l.s) <= now && now < toMin(l.e)) { current = l; break }
+  for (const l of today) if (l.k !== 2 && toMin(l.s) > now) { next = l; break }
+  if (!next) { next = TOMORROW; nextDay = 'Zítra' }
+  return { current, next, nextDay }
+}
+
+function buildScreen(dev) {
+  const { W, H, round } = dev
+  const S = W / 480
+  const px = (n) => Math.round(n * S)
+  const X = Math.round(round ? W * 0.12 : W * 0.05)
+  const CW = W - 2 * X
+  const TOP = round ? Math.round(H * 0.12) : px(20)
+  const BOTTOM_PAD = round ? Math.round(H * 0.2) : px(30)
+
+  const screen = document.createElement('div')
+  screen.className = 'screen ' + (round ? 'round' : 'square')
+  Object.assign(screen.style, { width: W + 'px', height: H + 'px' })
+  const scroll = document.createElement('div')
+  scroll.className = 'scroll'
+  const content = document.createElement('div')
+  content.className = 'content'
+  scroll.appendChild(content)
+  screen.appendChild(scroll)
+
+  function text(o) {
+    const e = document.createElement('div')
+    e.className = 'w' + (o.align === 'right' ? ' right' : o.align === 'center' ? ' center' : '') + (o.wrap ? ' wrap' : '')
+    Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', fontSize: (o.size || px(30)) + 'px', color: o.color || C.text })
+    const s = document.createElement('span')
+    s.textContent = o.text
+    e.appendChild(s)
+    content.appendChild(e)
+    return e
+  }
+  function rect(o) {
+    const e = document.createElement('div')
+    e.className = 'r'
+    Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', background: o.color || C.bg, borderRadius: (o.radius || 0) + 'px' })
+    content.appendChild(e)
+    return e
+  }
+  const divider = (y) => rect({ x: X, y, w: CW, h: Math.max(1, px(2)), color: C.line })
+  const tagWidth = (label, h) => px(16) + label.length * Math.round(h * 0.42)
+  function tag(x, y, label, color, h) {
+    const w = tagWidth(label, h)
+    rect({ x, y, w, h, radius: Math.round(h / 2), color })
+    text({ x, y, w, h, text: label, color: '#000', size: Math.round(h * 0.62), align: 'center' })
+  }
+  function tappable(el, onTap) { el.classList.add('tap'); el.addEventListener('click', onTap) }
+  function button(y, label, onTap) {
+    const w = px(220), h = px(72)
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'btn'
+    b.textContent = label
+    Object.assign(b.style, { left: Math.round((W - w) / 2) + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: h / 2 + 'px', fontSize: px(30) + 'px', borderWidth: Math.max(1, px(2)) + 'px' })
+    b.addEventListener('click', onTap)
+    content.appendChild(b)
+  }
+
+  function lessonCard(y, label, labelColor, l, sub, go) {
+    const h = px(170), pad = px(18), iw = CW - 2 * pad
+    const bg = rect({ x: X, y, w: CW, h, radius: px(20), color: C.card })
+    tappable(bg, () => go(l))
+    text({ x: X + pad, y: y + px(10), w: iw, h: px(34), text: label, size: px(24), color: labelColor })
+    if (KIND_COLOR[l.k]) { const th = px(30), lb = KIND_LABEL[l.k]; tag(X + CW - pad - tagWidth(lb, th), y + px(12), lb, KIND_COLOR[l.k], th) }
+    text({ x: X + pad, y: y + px(46), w: iw, h: px(52), text: l.n, size: px(40) })
+    text({ x: X + pad, y: y + px(98), w: iw, h: px(32), text: detail(l) || ' ', size: px(24), color: C.dim })
+    text({ x: X + pad, y: y + px(130), w: iw, h: px(32), text: sub, size: px(24) })
+    for (const e of [...content.children].slice(-4)) e.style.pointerEvents = 'none'
+    return y + h + px(14)
+  }
+
+  function home(st, go) {
+    let y = TOP
+    if (st.state === 'empty' || (st.state === 'loading' && st.first)) {
+      text({ x: X, y, w: CW, h: px(44), text: 'Rozvrh', size: px(30), color: C.dim, align: 'center' })
+      y += px(60)
+      text({ x: X, y, w: CW, h: px(200), text: st.state === 'empty' ? MSG_NO_PHONE : 'Načítám rozvrh…', size: px(26), color: st.state === 'empty' ? C.err : C.dim, align: 'center', wrap: true })
+      y += px(220)
+      if (st.state === 'empty') button(y, 'Zkusit znovu', st.refresh)
+      return y + px(72) + BOTTOM_PAD
+    }
+    const today = st.lessons
+    const now = st.now
+    const s = snapshot(today, now)
+    const changes = today.filter((l) => l.k).length
+    text({ x: X, y, w: CW, h: px(38), text: 'Dnes · 21. 12.', size: px(26), color: C.dim, align: 'center' })
+    y += px(40)
+    if (changes) { text({ x: X, y, w: CW, h: px(34), text: changesText(changes) + ' v rozvrhu', size: px(24), color: C.subst, align: 'center' }); y += px(38) }
+    y += px(6)
+    if (s.current) y = lessonCard(y, 'TEĎ · ' + hm(s.current.s) + '–' + hm(s.current.e), C.now, s.current, 'Končí za ' + durText(toMin(s.current.e) - now), go)
+    if (s.next) {
+      const when = s.nextDay === 'Dnes' ? 'Začíná za ' + durText(toMin(s.next.s) - now) : 'Zítra v ' + hm(s.next.s)
+      const label = s.current ? 'DALŠÍ' : s.nextDay === 'Dnes' ? 'DALŠÍ · přestávka' : 'DALŠÍ HODINA'
+      y = lessonCard(y, label + ' · ' + hm(s.next.s), C.dim, s.next, when, go)
+    }
+    y += px(6)
+    text({ x: X, y, w: CW, h: px(36), text: 'Dnešní rozvrh', size: px(24), color: C.dim })
+    y += px(40)
+    divider(y - px(2))
+    const rowH = px(78)
+    for (const l of today) {
+      const isNow = l === s.current
+      const col = KIND_COLOR[l.k]
+      const off = l.k === 2
+      const bg = rect({ x: X, y, w: CW, h: rowH, color: C.bg })
+      tappable(bg, () => go(l))
+      const start = content.children.length
+      if (col || isNow) rect({ x: X, y: y + px(10), w: px(6), h: rowH - px(20), radius: px(3), color: isNow ? C.now : col })
+      const tx = X + px(16), nx = tx + px(90), nw = CW - (nx - X)
+      text({ x: tx, y: y + px(4), w: px(86), h: px(40), text: hm(l.s), size: px(26), color: isNow ? C.now : C.dim })
+      const name = text({ x: nx, y: y + px(4), w: nw, h: px(40), text: l.n, size: px(30), color: off ? C.dim : C.text })
+      if (off) name.firstChild.style.textDecoration = 'line-through'
+      const sub = off ? 'Odpadá' + (l.r ? ' · ' + l.r : '') : col ? KIND_LABEL[l.k] + (detail(l) ? ' · ' + detail(l) : '') : detail(l)
+      text({ x: nx, y: y + px(42), w: nw, h: px(30), text: sub || ' ', size: px(22), color: col || C.dim })
+      for (const e of [...content.children].slice(start)) e.style.pointerEvents = 'none'
+      y += rowH
+      divider(y - px(1))
+    }
+    y += px(16)
+    const msg = st.state === 'loading' ? 'Načítám…' : st.state === 'offline' ? 'Offline: zobrazuji uložený rozvrh.' : st.state === 'auth' ? MSG_AUTH : 'Aktualizováno před 4 min'
+    const err = st.state === 'offline' || st.state === 'auth'
+    text({ x: X, y, w: CW, h: px(64), text: msg, size: px(22), color: err ? C.err : C.dim, align: 'center', wrap: true })
+    y += px(72)
+    text({ x: X, y, w: CW, h: px(30), text: 'Matěj Novák (VII.C)', size: px(20), color: C.dim, align: 'center' })
+    y += px(38)
+    if (st.state !== 'loading') button(y, 'Obnovit', st.refresh)
+    return y + px(72) + BOTTOM_PAD
+  }
+
+  function lesson(l) {
+    let y = TOP
+    text({ x: X, y, w: CW, h: px(36), text: 'Dnes · ' + hm(l.s) + '–' + hm(l.e) + (l.c ? ' · ' + l.c + ' hod.' : ''), size: px(24), color: C.dim, align: 'center' })
+    y += px(44)
+    const col = KIND_COLOR[l.k]
+    if (col) { const th = px(36), lb = KIND_LABEL[l.k]; tag(Math.round((W - tagWidth(lb, th)) / 2), y, lb, col, th); y += th + px(12) }
+    text({ x: X, y, w: CW, h: px(110), text: l.n, size: px(38), align: 'center', wrap: true, color: l.k === 2 ? C.dim : C.text })
+    y += px(118)
+    const rows = [['Učebna', l.R || l.r], ['Vyučující', l.t], ['Změna', l.x], ['Původně', l.o], ['Popis', l.d]].filter((r) => r[1])
+    for (const [label, value] of rows) {
+      text({ x: X, y, w: CW, h: px(30), text: label, size: px(22), color: C.dim })
+      y += px(32)
+      const lines = Math.min(4, Math.max(1, Math.ceil((value.length * px(15)) / CW)))
+      const h = lines * px(38)
+      text({ x: X, y, w: CW, h, text: value, size: px(28), wrap: true })
+      y += h + px(14)
+    }
+    return y + BOTTOM_PAD
+  }
+
+  const scale = dev.display / W
+  screen.style.transform = `scale(${scale})`
+  const holder = document.createElement('div')
+  Object.assign(holder.style, { width: W * scale + 'px', height: H * scale + 'px' })
+  holder.appendChild(screen)
+
+  let lastView = null
+  return {
+    node: holder,
+    update(st, go) {
+      content.innerHTML = ''
+      const [view, i] = st.screen.split(':')
+      const h = view === 'home' ? home(st, go) : lesson(st.lessons[+i] || st.lessons[0])
+      content.style.height = h + 'px'
+      if (st.screen !== lastView) { scroll.scrollTop = 0; lastView = st.screen }
+    },
+  }
+}
+
+const $ = (id) => document.getElementById(id)
+const screens = []
+
+function readState() {
+  const t = +$('time').value
+  $('timeOut').textContent = `po ${Math.floor(t / 60)}:${pad(t % 60)}`
+  return {
+    screen: $('screen').value,
+    state: $('state').value,
+    lessons: $('changes').checked ? CHANGED : PLAIN,
+    now: t,
+    refresh: fakeRefresh,
+  }
+}
+
+function render() {
+  const s = readState()
+  screens.forEach((sc) => sc.update(s, go))
+}
+
+function go(l) {
+  const i = readState().lessons.indexOf(l)
+  const opt = [...$('screen').options].find((o) => o.value === 'lesson:' + i)
+  if (!opt) {
+    const o = document.createElement('option')
+    o.value = 'lesson:' + i
+    o.textContent = 'Detail: ' + l.n
+    $('screen').appendChild(o)
+  }
+  $('screen').value = 'lesson:' + i
+  render()
+}
+
+function fakeRefresh() {
+  $('state').value = 'loading'
+  render()
+  setTimeout(() => { $('state').value = 'ok'; render() }, 900)
+}
+
+for (const dev of DEVICES) {
+  const fig = document.createElement('figure')
+  fig.className = 'device'
+  const bezel = document.createElement('div')
+  bezel.className = 'bezel ' + (dev.round ? 'round' : 'square')
+  const sc = buildScreen(dev)
+  bezel.appendChild(sc.node)
+  const cap = document.createElement('figcaption')
+  cap.textContent = dev.name
+  fig.append(bezel, cap)
+  $('stage').appendChild(fig)
+  screens.push(sc)
+}
+
+$('controls').addEventListener('input', render)
+render()
+</script>
+</body>
+</html>
