@@ -198,7 +198,7 @@ Page(
         kids.push(bag.add(text({ x: nx, y: y + px(4), w: nw, h: px(40), text: l.n, text_size: px(30), color: off ? C.dim : C.text })))
         const sub = off ? 'Odpadá' + (l.r ? ' · ' + l.r : '') : col != null ? KIND_LABEL[l.k] + (detail(l) ? ' · ' + detail(l) : '') : detail(l)
         kids.push(bag.add(text({ x: nx, y: y + px(42), w: nw, h: px(30), text: sub || ' ', text_size: px(22), color: col != null ? col : C.dim })))
-        if (off) kids.push(bag.add(rect({ x: nx, y: y + px(24), w: Math.min(nw, px(18) * l.n.length), h: Math.max(1, px(2)), color: C.dim })))
+        if (off) kids.push(bag.add(rect({ x: nx, y: y + px(24), w: Math.min(nw, px(14) * l.n.length), h: Math.max(1, px(2)), color: C.dim })))
         tappable(bg, kids, () => this.openLesson(s.key, l))
         y += rowH
         bag.add(divider(y - px(1)))
