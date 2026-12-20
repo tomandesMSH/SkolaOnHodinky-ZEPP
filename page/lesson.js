@@ -1,7 +1,7 @@
 // Lesson detail: full subject, time, room, teacher and what changed.
 import { BasePage } from '@zeppos/zml/base-page'
 import { setStatusBarVisible, align, text_style } from '@zos/ui'
-import { X, CW, W, TOP, BOTTOM_PAD, C, px, text, rect, tag, kindColor, parseParams } from '../utils/ui'
+import { X, CW, W, TOP, BOTTOM_PAD, C, px, text, rect, tag, tagWidth, kindColor, parseParams } from '../utils/ui'
 import { dayLabel, hm, KIND_LABEL } from '../shared/schedule.js'
 
 Page(
@@ -20,13 +20,8 @@ Page(
       const col = kindColor(l.k)
       if (col != null) {
         const th = px(36)
-        const t = tag(0, y, KIND_LABEL[l.k], col, th)
-        // Centre the tag.
-        const x = Math.round((W - t.w) / 2)
-        t.widgets.forEach((wd) => wd.setProperty && wd.setProperty(0, 0))
-        t.widgets[0].x = x
-        rect({ x, y, w: t.w, h: th, radius: Math.round(th / 2), color: col })
-        text({ x, y, w: t.w, h: th, text: KIND_LABEL[l.k], color: 0x000000, text_size: Math.round(th * 0.62), align_h: align.CENTER_H })
+        const label = KIND_LABEL[l.k]
+        tag(Math.round((W - tagWidth(label, th)) / 2), y, label, col, th)
         y += th + px(12)
       }
 
