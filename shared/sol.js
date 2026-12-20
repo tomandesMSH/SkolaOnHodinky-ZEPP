@@ -226,7 +226,6 @@ export function compactTimetable(payload) {
 
     const subs = lessons.filter((l) => l.k === KIND_SUBST)
     lessons = lessons.filter((l) => {
-      if (l.k !== KIND_CANCEL || l.x === undefined ? l.k !== KIND_CANCEL : false) return true
       if (l.k !== KIND_CANCEL) return true
       const sub = subs.find((x) => x.s === l.s && x.e === l.e)
       if (!sub) return true
