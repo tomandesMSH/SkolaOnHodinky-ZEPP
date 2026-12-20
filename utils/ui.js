@@ -76,9 +76,13 @@ export function tappable(bg, children, onTap, baseColor) {
 }
 
 // Small coloured tag ("Suplování", "Odpadá"). Returns { w, widgets }.
+export function tagWidth(label, h) {
+  return px(16) + label.length * Math.round(h * 0.42)
+}
+
 export function tag(x, y, label, color, h) {
   const th = h || px(34)
-  const w = px(16) + label.length * Math.round(th * 0.42)
+  const w = tagWidth(label, th)
   const r = rect({ x, y, w, h: th, radius: Math.round(th / 2), color })
   const t = text({ x, y, w, h: th, text: label, color: 0x000000, text_size: Math.round(th * 0.62), align_h: align.CENTER_H })
   return { w, widgets: [r, t] }

@@ -1,10 +1,10 @@
 // Main screen: current lesson, next lesson, today's list with changes highlighted.
 // The last timetable is cached in LocalStorage, so the screen works offline.
 import { BasePage } from '@zeppos/zml/base-page'
-import { setStatusBarVisible, align, text_style, prop } from '@zos/ui'
+import { setStatusBarVisible, align, text_style } from '@zos/ui'
 import { push } from '@zos/router'
 import { LocalStorage } from '@zos/storage'
-import { X, CW, W, TOP, BOTTOM_PAD, C, px, text, rect, divider, tappable, tag, button, widgetBag, onPullDown, kindColor, ERR_NO_PHONE } from '../utils/ui'
+import { X, CW, W, TOP, BOTTOM_PAD, C, px, text, rect, divider, tappable, tag, tagWidth, button, widgetBag, onPullDown, kindColor, ERR_NO_PHONE } from '../utils/ui'
 import {
   snapshot,
   at,
@@ -104,14 +104,12 @@ Page(
       const kids = []
       kids.push(bag.add(text({ x: X + pad, y: y + px(10), w: iw, h: px(34), text: label, text_size: px(24), color: labelColor })))
       const col = kindColor(l.k)
-      let nameX = X + pad
       if (col != null) {
-        const t = tag(X + CW - pad - px(150), y + px(12), KIND_LABEL[l.k], col, px(30))
-        t.widgets.forEach((w) => bag.add(w))
-        t.widgets[0].setProperty(prop.MORE, { x: X + CW - pad - t.w, y: y + px(12), w: t.w, h: px(30) })
-        t.widgets[1].setProperty(prop.MORE, { x: X + CW - pad - t.w, y: y + px(12), w: t.w, h: px(30) })
+        const th = px(30)
+        const label = KIND_LABEL[l.k]
+        tag(X + CW - pad - tagWidth(label, th), y + px(12), label, col, th).widgets.forEach((w) => bag.add(w))
       }
-      kids.push(bag.add(text({ x: nameX, y: y + px(46), w: iw, h: px(52), text: l.n, text_size: px(40) })))
+      kids.push(bag.add(text({ x: X + pad, y: y + px(46), w: iw, h: px(52), text: l.n, text_size: px(40) })))
       kids.push(bag.add(text({ x: X + pad, y: y + px(98), w: iw, h: px(32), text: detail(l) || ' ', text_size: px(24), color: C.dim })))
       kids.push(bag.add(text({ x: X + pad, y: y + px(130), w: iw, h: px(32), text: sub, text_size: px(24), color: C.text })))
       tappable(bg, kids, () => this.openLesson(key, l), C.card)
