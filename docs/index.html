@@ -301,7 +301,7 @@ function buildScreen(dev) {
     rect({ x, y, w, h, radius: Math.round(h / 2), color })
     text({ x, y, w, h, text: label, color: '#000', size: Math.round(h * 0.62), align: 'center' })
   }
-  function tappable(el, onTap) { el.classList.add('tap'); el.addEventListener('click', onTap) }
+  function tappable(el, onTap) { el.classList.add('tap'); el.addEventListener('click', (e) => { e.stopPropagation(); onTap() }) }
   function button(y, label, onTap) {
     const w = px(220), h = px(72)
     const b = document.createElement('button')
