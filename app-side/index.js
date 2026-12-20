@@ -30,7 +30,12 @@ const K_PROFILE = 'profile' // { name, students: [{ id, name }] }
 const K_STUDENT = 'student' // selected student id
 const K_STATUS = 'status' // { ok, text, time } shown in settings
 
-class AuthError extends Error {}
+// Errors carry a flag instead of a subclass (safer across JS engines).
+function flagged(message, flag) {
+  const e = new Error(message)
+  e[flag] = true
+  return e
+}
 
 function readJson(settings, key) {
   try {
@@ -77,8 +82,16 @@ AppSideService(
       this.settings.setItem(K_STATUS, JSON.stringify({ ok, text, time: timeLabel() }))
     },
 
+    async send(opts) {
+      try {
+        return await this.fetch(opts)
+      } catch (e) {
+        throw flagged('Telefon není připojen k internetu.', 'net')
+      }
+    },
+
     async post(body) {
-      const resp = await this.fetch({
+      const resp = await this.send({
         url: TOKEN_URL,
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
@@ -100,12 +113,7 @@ AppSideService(
 
       this.loginBusy = true
       try {
-        let r
-        try {
-          r = await this.post(passwordGrant(pending.u, pending.p))
-        } catch (e) {
-          return this.setStatus(false, 'Telefon není připojen k internetu.')
-        }
+        const r = await this.post(passwordGrant(pending.u, pending.p))
         const auth = r.status === 200 ? parseToken(r.body, Date.now()) : null
         if (!auth) return this.setStatus(false, r.status === 200 ? 'Neočekávaná odpověď serveru.' : tokenError(r.status, r.body))
 
@@ -127,12 +135,12 @@ AppSideService(
     logout(message) {
       this.settings.removeItem(K_AUTH)
       this.setStatus(false, message)
-      throw new AuthError(message)
+      throw flagged(message, 'auth')
     },
 
     async accessToken(force) {
       const auth = readJson(this.settings, K_AUTH)
-      if (!auth || !auth.a) throw new AuthError('Přihlaste se v nastavení aplikace v telefonu (Zepp).')
+      if (!auth || !auth.a) throw flagged('Přihlaste se v nastavení aplikace v telefonu (Zepp).', 'auth')
       if (!force && tokenFresh(auth, Date.now(), 60000)) return auth.a
       if (!auth.r) this.logout('Přihlášení vypršelo. Přihlaste se znovu v telefonu.')
 
@@ -150,7 +158,7 @@ AppSideService(
     async apiGet(url) {
       let token = await this.accessToken(false)
       for (let attempt = 0; attempt < 2; attempt++) {
-        const resp = await this.fetch({
+        const resp = await this.send({
           url,
           method: 'GET',
           headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
@@ -195,10 +203,9 @@ AppSideService(
         this.setStatus(true, 'Rozvrh načten.')
         return { ok: true, v: 1, who: student.name, days: tt.days, fetchedAt: Date.now() }
       } catch (e) {
-        const auth = e instanceof AuthError
-        const message = (e && e.message) || 'Neznámá chyba.'
-        const net = !auth && /network|timeout|fetch|internet/i.test(message)
-        const text = net ? 'Telefon není připojen k internetu.' : message
+        const auth = !!(e && e.auth)
+        const net = !!(e && e.net)
+        const text = (e && e.message) || 'Neznámá chyba.'
         if (!auth) this.setStatus(false, text)
         return { ok: false, error: auth ? 'auth' : net ? 'network' : 'http', message: text }
       }
