@@ -104,7 +104,7 @@ Side Service posílá jen to, co hodinky potřebují (zhruba 3–6 kB na dva tý
 npm install
 ```
 
-`app.json` obsahuje zástupné `"appId": 20001`. Pro skutečné hodinky vytvořte mini program
+`app.json` obsahuje `"appId": 1094817` (neregistrované). Pokud chcete vlastní, vytvořte mini program
 v [Zepp Open Platform](https://console.zepp.com) a jeho ID dejte do `app.json` → `app.appId`.
 
 ### 3. Spuštění

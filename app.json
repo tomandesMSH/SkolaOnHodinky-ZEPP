@@ -1,7 +1,7 @@
 {
   "configVersion": "v3",
   "app": {
-    "appId": 20001,
+    "appId": 1094817,
     "appName": "SkolaOnHodinky",
     "appType": "app",
     "version": { "code": 1, "name": "1.0.0" },
