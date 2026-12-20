@@ -17,7 +17,7 @@
   "targets": {
     "common": {
       "module": {
-        "page": { "pages": ["page/index"] },
+        "page": { "pages": ["page/index", "page/lesson"] },
         "app-side": { "path": "app-side/index" },
         "setting": { "path": "setting/index" }
       },
