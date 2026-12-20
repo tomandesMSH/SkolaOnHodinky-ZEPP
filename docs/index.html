@@ -121,7 +121,7 @@
 
     <form class="controls" id="controls" onsubmit="return false">
       <h3>Vyzkoušejte si to</h3>
-      <p class="hint">Klepněte na hodinkách na hodinu pro detail, nebo přepínejte níže. Ukázkový rozvrh je smyšlený, pondělí 21. 12.</p>
+      <p class="hint">Klepněte na hodinkách na hodinu pro detail (dalším klepnutím zpět), nebo přepínejte níže. Ukázkový rozvrh je smyšlený, pondělí 21. 12.</p>
 
       <div class="field">
         <label for="screen">Obrazovka</label>
@@ -417,6 +417,8 @@ function buildScreen(dev) {
       content.innerHTML = ''
       const [view, i] = st.screen.split(':')
       const h = view === 'home' ? home(st, go) : lesson(st.lessons[+i] || st.lessons[0])
+      // Swipe right on the watch goes back; here a tap on the detail does.
+      content.onclick = view === 'home' ? null : () => { $('screen').value = 'home'; render() }
       content.style.height = h + 'px'
       if (st.screen !== lastView) { scroll.scrollTop = 0; lastView = st.screen }
     },
