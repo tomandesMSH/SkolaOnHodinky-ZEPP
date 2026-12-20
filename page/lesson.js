@@ -42,7 +42,7 @@ Page(
         ['Učebna', l.R || l.r],
         ['Vyučující', l.t],
         ['Změna', l.x],
-        ['Místo', l.o],
+        ['Původně', l.o],
         ['Popis', l.d],
       ].filter((r) => r[1])
 
