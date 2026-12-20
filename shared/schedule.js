@@ -1,6 +1,6 @@
 // Watch-side timetable logic: what is on now, what is next, Czech labels.
 // Pure functions (time is passed in), unit tested in Node.
-import { KIND_NORMAL, KIND_SUBST, KIND_CANCEL, KIND_EVENT, KIND_CHANGE, ymd } from './sol'
+import { KIND_NORMAL, KIND_SUBST, KIND_CANCEL, KIND_EVENT, KIND_CHANGE, ymd } from './sol.js'
 
 export { KIND_NORMAL, KIND_SUBST, KIND_CANCEL, KIND_EVENT, KIND_CHANGE }
 
