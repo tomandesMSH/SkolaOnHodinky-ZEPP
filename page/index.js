@@ -19,13 +19,18 @@ import {
   KIND_CANCEL,
 } from '../shared/schedule.js'
 
-const storage = new LocalStorage()
+let storage = null
+try {
+  storage = new LocalStorage()
+} catch (e) {
+  storage = null
+}
 const CACHE_KEY = 'tt'
 const AUTO_REFRESH_MIN = 30 // refetch while the screen stays open
 
 function loadCache() {
   try {
-    const d = JSON.parse(storage.getItem(CACHE_KEY, '') || 'null')
+    const d = JSON.parse((storage && storage.getItem(CACHE_KEY, '')) || 'null')
     return d && d.v === 1 ? d : null
   } catch (e) {
     return null
@@ -73,7 +78,7 @@ Page(
         .then((res) => {
           if (res && res.ok) {
             this.state.data = res
-            storage.setItem(CACHE_KEY, JSON.stringify(res))
+            if (storage) storage.setItem(CACHE_KEY, JSON.stringify(res))
             this.state.status = ''
           } else {
             this.state.status = (res && res.message) || 'Něco se pokazilo.'
@@ -116,7 +121,17 @@ Page(
       return y + h + px(14)
     },
 
+    // Never leave a black screen: show the error instead.
     render() {
+      try {
+        this.draw()
+      } catch (e) {
+        this.bag.clear()
+        this.bag.add(text({ x: X, y: TOP, w: CW, h: px(300), text: 'Chyba: ' + (e && e.message ? e.message : e), text_size: px(24), color: C.err, text_style: text_style.WRAP }))
+      }
+    },
+
+    draw() {
       const bag = this.bag
       bag.clear()
       const now = new Date()

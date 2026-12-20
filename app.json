@@ -2,14 +2,14 @@
   "configVersion": "v3",
   "app": {
     "appId": 1094817,
-    "appName": "SkolaOnHodinky",
+    "appName": "SkolaOn",
     "appType": "app",
     "version": { "code": 1, "name": "1.0.0" },
     "icon": "icon.png",
     "vender": "zepp",
     "description": "Rozvrh hodin ze Škola OnLine na hodinkách"
   },
-  "permissions": ["data:os.device.info"],
+  "permissions": ["data:os.device.info", "device:os.local_storage"],
   "runtime": {
     "apiVersion": { "compatible": "3.0.0", "target": "3.0.0", "minVersion": "3.0.0" }
   },
@@ -25,6 +25,6 @@
       "designWidth": 480
     }
   },
-  "i18n": { "en-US": { "appName": "SkolaOnHodinky" }, "cs-CZ": { "appName": "SkolaOnHodinky" } },
+  "i18n": { "en-US": { "appName": "SkolaOn" }, "cs-CZ": { "appName": "SkolaOn" } },
   "defaultLanguage": "cs-CZ"
 }

@@ -1,4 +1,4 @@
-# SkolaOnHodinky
+# SkolaOn
 
 Mini-aplikace pro Zepp OS (API 3.0, Zeus CLI), která na hodinkách ukazuje **živý rozvrh ze
 [Škola OnLine](https://www.skolaonline.cz)** – včetně suplování, zrušených hodin a školních akcí.
@@ -117,14 +117,14 @@ zeus build      # Vytvoří dist/*.zab
 
 ### 4. Přihlášení v telefonu
 
-V aplikaci Zepp otevřete nastavení mini aplikace (Profil → hodinky → Nastavení aplikací → **SkolaOnHodinky**):
+V aplikaci Zepp otevřete nastavení mini aplikace (Profil → hodinky → Nastavení aplikací → **SkolaOn**):
 
 1. **Uživatelské jméno** – stejné jako na skolaonline.cz.
 2. **Heslo** – po potvrzení se hned přihlásí. Karta *Stav* ukáže *Přihlášeno* nebo chybu
    (např. *Špatné jméno nebo heslo.*).
 3. **Rodičovský účet** s více dětmi: v kartě *Čí rozvrh zobrazit* vyberte dítě.
 
-Pak otevřete **SkolaOnHodinky** na hodinkách. Rozvrh se stáhne při otevření, každých 30 minut,
+Pak otevřete **SkolaOn** na hodinkách. Rozvrh se stáhne při otevření, každých 30 minut,
 dokud je obrazovka otevřená, potažením dolů nebo tlačítkem **Obnovit**.
 
 > Pozn.: pole pro heslo v nastavení Zepp nemá skrývání znaků – při psaní je heslo vidět.

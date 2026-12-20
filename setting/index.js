@@ -1,4 +1,4 @@
-// Settings page in the Zepp phone app (Profil > hodinky > Nastavení aplikací > SkolaOnHodinky).
+// Settings page in the Zepp phone app (Profil > hodinky > Nastavení aplikací > SkolaOn).
 //
 // The password is written once to the `login` key. The side service swaps it
 // for OAuth tokens and deletes it immediately; it is never shown again.
@@ -143,7 +143,7 @@ AppSettingsPage({
 
     return View({ style: { background: '#f7f6f3', minHeight: '100vh', paddingTop: '16px' } }, [
       View({ style: { margin: '0 16px 16px' } }, [
-        Text({ style: { fontSize: '22px', fontWeight: 'bold', color: INK } }, ['SkolaOnHodinky']),
+        Text({ style: { fontSize: '22px', fontWeight: 'bold', color: INK } }, ['SkolaOn']),
         p('Rozvrh ze Škola OnLine na hodinkách, včetně suplování a zrušených hodin.', { marginTop: '4px' }),
       ]),
       account,
